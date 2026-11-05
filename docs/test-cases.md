@@ -1,0 +1,32 @@
+# Test cases
+
+Manual test cases written first, then automated. "Auto" points to the test that runs it.
+
+## UI: www.saucedemo.com
+| ID | Title | Steps (short) | Expected | Priority | Auto |
+|---|---|---|---|---|---|
+| TC-LOGIN-01 | Valid login | standard_user / secret_sauce, Login | Products page opens | High | test_login[TC-LOGIN-01] |
+| TC-LOGIN-02 | Locked-out user | locked_out_user / secret_sauce | "Sorry, this user has been locked out." | High | test_login[TC-LOGIN-02] |
+| TC-LOGIN-03 | Wrong password | standard_user / wrong | "Username and password do not match..." | High | test_login[TC-LOGIN-03] |
+| TC-LOGIN-04 | Empty username | (empty) / secret_sauce | "Username is required" | Medium | test_login[TC-LOGIN-04] |
+| TC-LOGIN-05 | Empty password | standard_user / (empty) | "Password is required" | Medium | test_login[TC-LOGIN-05] |
+| TC-SEC-01 | Page needs login | Open /inventory.html without login | Sent back to login with an error | High | test_logged_out_user_cannot_open_inventory |
+| TC-INV-01..04 | Sorting | Sort A-Z, Z-A, price low-high, high-low | List is in that order | Medium | test_sorting[...] |
+| TC-CART-01 | Cart badge | Add 2 products, remove 1 | Badge shows 2, then 1 | High | test_add_and_remove_updates_cart_badge |
+| TC-INV-05 | Product images | Look at all products | 6 different images | Low | test_every_product_has_its_own_image |
+| TC-E2E-01 | Purchase | Add 2 products, checkout, fill form, finish | Item total $39.98, "Thank you for your order!" | High | test_end_to_end_purchase |
+| TC-CHK-01..03 | Form validation | Leave first name / last name / postal code empty | Matching "... is required" error | Medium | test_checkout_form_requires_every_field[...] |
+
+## API: restful-booker.herokuapp.com
+| ID | Title | Request | Expected | Auto |
+|---|---|---|---|---|
+| TC-API-01 | Health check | GET /ping | 201 | test_health_check |
+| TC-API-02 | Create booking | POST /booking | 200, id returned, body echoed | test_create_booking_returns_what_was_sent |
+| TC-API-03 | Read booking | GET /booking/{id} | 200, correct data, < 5 s | test_get_booking |
+| TC-API-04 | Full update | PUT /booking/{id} with token | 200, new values | test_full_update_with_token |
+| TC-API-05 | Partial update | PATCH /booking/{id} with token | 200, only that field changes | test_partial_update_with_token |
+| TC-API-06 | Delete | DELETE then GET | 201, then 404 | test_delete_then_get_returns_404 |
+| TC-API-07 | Update without token | PUT without token | 403 | test_update_without_token_is_forbidden |
+| TC-API-08 | Wrong password | POST /auth wrong password | "Bad credentials", no token | test_auth_with_wrong_password_gives_no_token |
+| TC-API-09 | Unknown id | GET /booking/999999999 | 404 | test_unknown_booking_returns_404 |
+| TC-API-10 | Wrong Accept header | GET /booking/1, Accept: text/html | 418 | test_missing_accept_header_is_rejected |

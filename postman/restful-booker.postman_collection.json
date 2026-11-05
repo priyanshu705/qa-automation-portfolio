@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "restful-booker API tests",
+    "description": "Create -> read -> auth -> update -> delete flow with tests on every request. Run with the Postman Collection Runner or `newman run`. Uses the public demo API at restful-booker.herokuapp.com.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{"key": "baseUrl", "value": "https://restful-booker.herokuapp.com"}],
+  "item": [
+    {
+      "name": "1. Health check",
+      "request": {"method": "GET", "url": "{{baseUrl}}/ping"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('API is up (201)', () => pm.response.to.have.status(201));"
+      ]}}]
+    },
+    {
+      "name": "2. Create booking",
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/booking",
+        "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Accept", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"firstname\": \"Asha\",\n  \"lastname\": \"Verma\",\n  \"totalprice\": 4500,\n  \"depositpaid\": true,\n  \"bookingdates\": {\"checkin\": \"2026-12-01\", \"checkout\": \"2026-12-05\"},\n  \"additionalneeds\": \"Breakfast\"\n}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "const body = pm.response.json();",
+        "pm.test('booking id returned', () => pm.expect(body.bookingid).to.be.a('number'));",
+        "pm.test('data echoed back', () => pm.expect(body.booking.firstname).to.eql('Asha'));",
+        "pm.collectionVariables.set('bookingId', body.bookingid);"
+      ]}}]
+    },
+    {
+      "name": "3. Get booking",
+      "request": {"method": "GET", "url": "{{baseUrl}}/booking/{{bookingId}}", "header": [{"key": "Accept", "value": "application/json"}]},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('correct last name', () => pm.expect(pm.response.json().lastname).to.eql('Verma'));",
+        "pm.test('fast enough (< 5 s)', () => pm.expect(pm.response.responseTime).to.be.below(5000));"
+      ]}}]
+    },
+    {
+      "name": "4. Get auth token",
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/auth", "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"username\": \"admin\", \"password\": \"password123\"}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('token returned', () => pm.expect(pm.response.json().token).to.be.a('string'));",
+        "pm.collectionVariables.set('token', pm.response.json().token);"
+      ]}}]
+    },
+    {
+      "name": "5. Update without token (negative)",
+      "request": {
+        "method": "PATCH", "url": "{{baseUrl}}/booking/{{bookingId}}",
+        "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Accept", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"firstname\": \"Ravi\"}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('forbidden without token (403)', () => pm.response.to.have.status(403));"
+      ]}}]
+    },
+    {
+      "name": "6. Partial update with token",
+      "request": {
+        "method": "PATCH", "url": "{{baseUrl}}/booking/{{bookingId}}",
+        "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Accept", "value": "application/json"}, {"key": "Cookie", "value": "token={{token}}"}],
+        "body": {"mode": "raw", "raw": "{\"firstname\": \"Ravi\"}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('first name changed, last name kept', () => { const b = pm.response.json(); pm.expect(b.firstname).to.eql('Ravi'); pm.expect(b.lastname).to.eql('Verma'); });"
+      ]}}]
+    },
+    {
+      "name": "7. Delete booking",
+      "request": {"method": "DELETE", "url": "{{baseUrl}}/booking/{{bookingId}}", "header": [{"key": "Cookie", "value": "token={{token}}"}]},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('deleted (201)', () => pm.response.to.have.status(201));"
+      ]}}]
+    },
+    {
+      "name": "8. Get deleted booking (negative)",
+      "request": {"method": "GET", "url": "{{baseUrl}}/booking/{{bookingId}}", "header": [{"key": "Accept", "value": "application/json"}]},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('not found (404)', () => pm.response.to.have.status(404));"
+      ]}}]
+    }
+  ]
+}
