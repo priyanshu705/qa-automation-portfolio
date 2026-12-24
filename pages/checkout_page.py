@@ -8,6 +8,7 @@ class CartPage(BasePage):
     CHECKOUT = (By.ID, "checkout")
 
     def names(self) -> list[str]:
+        self.find(self.CHECKOUT)  # only on the cart page: the products page uses the same item locator
         return [e.text for e in self.find_all(self.ITEM_NAMES)]
 
     def remove(self, product_name: str):
