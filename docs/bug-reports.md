@@ -1,7 +1,8 @@
 # Bug reports
 
-Found by the automated tests in `tests/ui/test_problem_user.py` on www.saucedemo.com, logged in as
-`problem_user` (a demo account that has bugs on purpose). Environment for all three: Windows 11, Chrome 138
+BUG-001 to 003 were found by the automated tests in `tests/ui/test_problem_user.py` on www.saucedemo.com, logged in
+as `problem_user` (a demo account that has bugs on purpose). BUG-004 and 005 are in the Restful-Booker API
+(`tests/api/test_booking_api.py`). Environment for BUG-001 to 003: Windows 11, Chrome 138
 (headless), Selenium 4.52, PyTest 9.2, 5 Nov 2026. Each test is marked `xfail(strict=True)`: the suite stays green
 while the bug exists and turns red when it is fixed, so the report can be closed.
 
@@ -59,3 +60,37 @@ The same check passes for `standard_user` (`test_sorting[za-names-True]`), so th
 **Expected:** First Name = `Asha`, Last Name = `Verma`.
 **Actual:** Last Name stays empty and First Name changes to `a` (each key typed into Last Name replaces the
 First Name value, so only the last letter remains).
+
+---
+
+## BUG-004: Creating a booking without a required field returns 500
+| Field | Value |
+|---|---|
+| Severity | Medium (no data is damaged, but the client is told that the server broke) |
+| Priority | Medium |
+| Area | API, `POST /booking` |
+| Test | `test_bug004_missing_field_is_a_client_error` (3 cases: `firstname`, `totalprice`, `bookingdates`) |
+
+**Steps**
+1. Send `POST /booking` with a valid JSON body, but leave out `firstname`.
+
+**Expected:** `400 Bad Request`, because the mistake is in the request.
+**Actual:** `500 Internal Server Error`. `PUT /booking/{id}` answers the same mistake with 400, so the API is also
+inconsistent.
+
+---
+
+## BUG-005: Deleting a booking that does not exist returns 405
+| Field | Value |
+|---|---|
+| Severity | Low |
+| Priority | Low |
+| Area | API, `DELETE /booking/{id}` |
+| Test | `test_bug005_delete_unknown_booking` |
+
+**Steps**
+1. Get a token with `POST /auth`.
+2. Send `DELETE /booking/999999999` with the token.
+
+**Expected:** `404 Not Found`, as `GET` on the same id returns.
+**Actual:** `405 Method Not Allowed`, although DELETE is allowed on this address.

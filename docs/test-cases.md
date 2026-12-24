@@ -11,10 +11,12 @@ Manual test cases written first, then automated. "Auto" points to the test that 
 | TC-LOGIN-04 | Empty username | (empty) / secret_sauce | "Username is required" | Medium | test_login[TC-LOGIN-04] |
 | TC-LOGIN-05 | Empty password | standard_user / (empty) | "Password is required" | Medium | test_login[TC-LOGIN-05] |
 | TC-SEC-01 | Page needs login | Open /inventory.html without login | Sent back to login with an error | High | test_logged_out_user_cannot_open_inventory |
+| TC-SEC-02 | Logout | Log in, Menu > Logout, open /inventory.html | Login page, then an error instead of products | High | test_logout_ends_the_session |
 | TC-INV-01..04 | Sorting | Sort A-Z, Z-A, price low-high, high-low | List is in that order | Medium | test_sorting[...] |
 | TC-CART-01 | Cart badge | Add 2 products, remove 1 | Badge shows 2, then 1 | High | test_add_and_remove_updates_cart_badge |
 | TC-INV-05 | Product images | Look at all products | 6 different images | Low | test_every_product_has_its_own_image |
-| TC-E2E-01 | Purchase | Add 2 products, checkout, fill form, finish | Item total $39.98, "Thank you for your order!" | High | test_end_to_end_purchase |
+| TC-CART-02 | Remove in the cart | Add 2 products, open cart, remove 1 | Only the other product is left | Medium | test_remove_item_on_the_cart_page |
+| TC-E2E-01 | Purchase | Add 2 products, checkout, fill form, finish | Item total $39.98, total = item total + tax, "Thank you for your order!" | High | test_end_to_end_purchase |
 | TC-CHK-01..03 | Form validation | Leave first name / last name / postal code empty | Matching "... is required" error | Medium | test_checkout_form_requires_every_field[...] |
 
 ## API: restful-booker.herokuapp.com
@@ -29,4 +31,8 @@ Manual test cases written first, then automated. "Auto" points to the test that 
 | TC-API-07 | Update without token | PUT without token | 403 | test_update_without_token_is_forbidden |
 | TC-API-08 | Wrong password | POST /auth wrong password | "Bad credentials", no token | test_auth_with_wrong_password_gives_no_token |
 | TC-API-09 | Unknown id | GET /booking/999999999 | 404 | test_unknown_booking_returns_404 |
-| TC-API-10 | Wrong Accept header | GET /booking/1, Accept: text/html | 418 | test_missing_accept_header_is_rejected |
+| TC-API-10 | Unsupported Accept header | GET /booking/{id}, Accept: text/html | 418 | test_unsupported_accept_header_is_rejected |
+| TC-API-11 | Response schema | GET /booking/{id} | All required fields, correct types, dates as YYYY-MM-DD | test_booking_matches_the_schema |
+| TC-API-12 | Filter by name | GET /booking?firstname=..&lastname=.. | 200, the new booking is in the list | test_filter_by_name_finds_the_booking |
+| TC-API-13 | Create without a required field | POST /booking without firstname / totalprice / bookingdates | 400 (fails: BUG-004) | test_bug004_missing_field_is_a_client_error[...] |
+| TC-API-14 | Delete unknown id | DELETE /booking/999999999 with token | 404 (fails: BUG-005) | test_bug005_delete_unknown_booking |

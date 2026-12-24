@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from config import PASSWORD, UI_BASE_URL, USERS
 from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
 
@@ -26,5 +27,15 @@ def test_login(driver, case):
 @pytest.mark.smoke
 def test_logged_out_user_cannot_open_inventory(driver):
     """Security check: typing the inventory URL without logging in must send you back to login."""
-    driver.get("https://www.saucedemo.com/inventory.html")
+    driver.get(f"{UI_BASE_URL}/inventory.html")
+    assert "You can only access '/inventory.html' when you are logged in" in LoginPage(driver).error_message()
+
+
+@pytest.mark.ui
+def test_logout_ends_the_session(driver):
+    """After logout the products page must be closed again, not only hidden behind the login form."""
+    LoginPage(driver).open().login(USERS["standard"], PASSWORD)
+    InventoryPage(driver).logout()
+    assert LoginPage(driver).is_loaded()
+    driver.get(f"{UI_BASE_URL}/inventory.html")
     assert "You can only access '/inventory.html' when you are logged in" in LoginPage(driver).error_message()

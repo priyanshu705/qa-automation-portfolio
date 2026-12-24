@@ -12,6 +12,8 @@ class InventoryPage(BasePage):
     SORT = (By.CSS_SELECTOR, "[data-test='product-sort-container']")
     CART_BADGE = (By.CSS_SELECTOR, "[data-test='shopping-cart-badge']")
     CART_LINK = (By.CSS_SELECTOR, "[data-test='shopping-cart-link']")
+    MENU = (By.ID, "react-burger-menu-btn")
+    LOGOUT = (By.ID, "logout_sidebar_link")
 
     def is_loaded(self) -> bool:
         return self.text_of(self.TITLE) == "Products"
@@ -42,3 +44,7 @@ class InventoryPage(BasePage):
 
     def open_cart(self):
         self.click(self.CART_LINK)
+
+    def logout(self):
+        self.click(self.MENU)
+        self.click(self.LOGOUT)  # waits until the menu has slid in and the link can be clicked

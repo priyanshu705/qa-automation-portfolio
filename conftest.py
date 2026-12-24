@@ -9,7 +9,7 @@ ROOT = Path(__file__).parent
 # Selenium Manager downloads the matching chromedriver; keep it inside the project, not in the user profile.
 os.environ.setdefault("SE_CACHE_PATH", str(ROOT / ".cache" / "selenium"))
 
-from selenium import webdriver  # noqa: E402  (must come after SE_CACHE_PATH is set)
+from selenium import webdriver  # (must come after SE_CACHE_PATH is set)
 
 
 def pytest_addoption(parser):

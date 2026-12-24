@@ -10,6 +10,10 @@ class CartPage(BasePage):
     def names(self) -> list[str]:
         return [e.text for e in self.find_all(self.ITEM_NAMES)]
 
+    def remove(self, product_name: str):
+        slug = product_name.lower().replace(" ", "-")
+        self.click((By.CSS_SELECTOR, f"[data-test='remove-{slug}']"))
+
     def checkout(self):
         self.click(self.CHECKOUT)
 
@@ -22,6 +26,8 @@ class CheckoutPage(BasePage):
     FINISH = (By.ID, "finish")
     ERROR = (By.CSS_SELECTOR, "[data-test='error']")
     SUBTOTAL = (By.CSS_SELECTOR, "[data-test='subtotal-label']")
+    TAX = (By.CSS_SELECTOR, "[data-test='tax-label']")
+    TOTAL = (By.CSS_SELECTOR, "[data-test='total-label']")
     COMPLETE_HEADER = (By.CSS_SELECTOR, "[data-test='complete-header']")
 
     def fill_details(self, first: str, last: str, postal: str):
@@ -33,8 +39,17 @@ class CheckoutPage(BasePage):
     def field_value(self, locator) -> str:
         return self.find(locator).get_attribute("value")
 
+    def _amount(self, locator) -> float:
+        return float(self.text_of(locator).split("$")[1])  # "Item total: $29.99" -> 29.99
+
     def subtotal(self) -> float:
-        return float(self.text_of(self.SUBTOTAL).split("$")[1])  # "Item total: $29.99"
+        return self._amount(self.SUBTOTAL)
+
+    def tax(self) -> float:
+        return self._amount(self.TAX)
+
+    def total(self) -> float:
+        return self._amount(self.TOTAL)
 
     def finish(self):
         self.click(self.FINISH)

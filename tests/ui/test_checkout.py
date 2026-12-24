@@ -24,8 +24,23 @@ def test_end_to_end_purchase(driver):
     checkout = _to_checkout(driver, products=("Sauce Labs Backpack", "Sauce Labs Bike Light"))
     checkout.fill_details("Asha", "Verma", "201310")
     assert checkout.subtotal() == pytest.approx(29.99 + 9.99)
+    assert checkout.tax() > 0
+    assert checkout.total() == pytest.approx(checkout.subtotal() + checkout.tax())
     checkout.finish()
     assert checkout.confirmation() == "Thank you for your order!"
+
+
+@pytest.mark.ui
+def test_remove_item_on_the_cart_page(driver):
+    LoginPage(driver).open().login(USERS["standard"], PASSWORD)
+    inventory = InventoryPage(driver)
+    inventory.add_to_cart("Sauce Labs Backpack")
+    inventory.add_to_cart("Sauce Labs Bike Light")
+    inventory.open_cart()
+    cart = CartPage(driver)
+    assert cart.names() == ["Sauce Labs Backpack", "Sauce Labs Bike Light"]
+    cart.remove("Sauce Labs Backpack")
+    assert cart.names() == ["Sauce Labs Bike Light"]
 
 
 @pytest.mark.ui

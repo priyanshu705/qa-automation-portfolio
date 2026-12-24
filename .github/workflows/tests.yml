@@ -1,8 +1,10 @@
 name: tests
 
-# Runs every API and UI test on each push and pull request, and once a week (the practice sites can change).
+# Runs the checks on each push and pull request, and once a week (the practice sites can change).
+# The three jobs run side by side, so a red API job does not hide the UI result.
 on:
   push:
+    branches: [main]
   pull_request:
   schedule:
     - cron: "30 3 * * 1"
@@ -11,18 +13,35 @@ on:
 permissions:
   contents: read
 
+concurrency:  # a new push to the same branch cancels the older run
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
       - run: pip install -r requirements.txt
-      - name: Run tests (Chrome is preinstalled on GitHub's Ubuntu runners)
-        run: pytest
+      - run: ruff check .
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run the API tests
+        run: pytest -m api
       - name: Run the Postman collection with Newman
         if: always()
         run: npx -y newman@6.2.1 run postman/restful-booker.postman_collection.json
@@ -30,5 +49,24 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-report
+          name: api-report
+          path: reports/
+
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run the UI tests (Chrome is preinstalled on GitHub's Ubuntu runners)
+        run: pytest -m ui
+      - name: Upload the HTML report and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-report
           path: reports/

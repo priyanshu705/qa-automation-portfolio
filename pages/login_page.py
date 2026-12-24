@@ -14,6 +14,9 @@ class LoginPage(BasePage):
         self.driver.get(UI_BASE_URL)
         return self
 
+    def is_loaded(self) -> bool:
+        return self.find(self.LOGIN_BUTTON).is_displayed()
+
     def login(self, username: str, password: str):
         self.type(self.USERNAME, username)
         self.type(self.PASSWORD, password)
