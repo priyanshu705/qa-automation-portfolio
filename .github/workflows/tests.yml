@@ -53,6 +53,25 @@ jobs:
           name: api-report
           path: reports/
 
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run the Playwright tests (Google Chrome is preinstalled on GitHub's Ubuntu runners)
+        run: pytest -m pw
+      - name: Upload the HTML report and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: reports/
+
   ui:
     runs-on: ubuntu-latest
     timeout-minutes: 15

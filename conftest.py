@@ -49,9 +49,14 @@ def driver(request):
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    """When a UI test fails, save a screenshot to reports/screenshots and attach it to the HTML report."""
+    """When a UI test (Selenium or Playwright) fails, save a screenshot to reports/screenshots and attach it to the HTML report."""
     outcome = yield
     report = outcome.get_result()
+    page = item.funcargs.get("page")  # the Playwright tests (tests/playwright)
+    if report.when == "call" and report.failed and page is not None:
+        folder = ROOT / "reports" / "screenshots"
+        folder.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(folder / f"{item.name}.png"))
     drv = item.funcargs.get("driver")
     if report.when == "call" and report.failed and drv is not None:
         folder = ROOT / "reports" / "screenshots"

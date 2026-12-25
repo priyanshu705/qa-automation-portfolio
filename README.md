@@ -5,7 +5,8 @@
 UI, API and database test automation for public practice applications, written as a personal learning project:
 
 - **UI:** [Sauce Demo](https://www.saucedemo.com) (an online shop made for automation practice) with **Python,
-  Selenium WebDriver and PyTest**, using the **Page Object Model** and **data-driven** tests.
+  Selenium WebDriver and PyTest**, using the **Page Object Model** and **data-driven** tests. The main shop
+  flows are also written with **Playwright**, to compare the two tools.
 - **API:** [Restful-Booker](https://restful-booker.herokuapp.com/apidoc/index.html) with **PyTest + requests**
   and a **Postman** collection (run with **Newman**).
 - **Database:** **SQL** data checks on a small shop database with planted mistakes.
@@ -14,6 +15,7 @@ UI, API and database test automation for public practice applications, written a
 | | Count |
 |---|---|
 | Automated UI tests | 18 (+3 known-bug checks), in 2 browsers |
+| Playwright UI tests | 4 |
 | Automated API tests | 12 (+4 known-bug checks) |
 | SQL data checks | 6 |
 | Postman requests / assertions | 8 / 13 |
@@ -45,6 +47,7 @@ One of the reported bugs (BUG-001): every product shows the same picture.
 pages/            Page Objects: one class per page, all locators live here
   base_page.py    explicit waits and shared actions (no time.sleep in the UI tests)
 tests/ui/         Selenium tests (login, products, checkout, known bugs)
+tests/playwright/ the same shop flows with Playwright (auto-waiting expect, data-test locators)
 tests/api/        API tests + fixtures (session, auth token, booking created and cleaned up per test)
 tests/db/         SQL checks, each run on a new in-memory database
 sql/              the sample shop database and the check queries
@@ -64,6 +67,7 @@ pytest                            # all tests, headless Chrome; report: reports/
 pytest -m api                     # only API tests
 pytest -m db                      # only the SQL checks (no internet needed)
 pytest -m smoke                   # only the most important checks
+pytest -m pw                      # only the Playwright tests (uses the installed Chrome)
 pytest -m ui --browser firefox    # UI tests in Firefox
 pytest -m ui --headed             # watch the browser
 ruff check .                      # lint
@@ -72,4 +76,4 @@ npx newman run postman/restful-booker.postman_collection.json
 Needs Python 3.11+ and Google Chrome. Selenium Manager downloads the matching driver by itself.
 
 ## Tools
-Python 3.11 · Selenium 4.52 · PyTest 9.2 · pytest-html · requests · jsonschema · Ruff · SQL (SQLite) · Postman / Newman · GitHub Actions
+Python 3.11 · Selenium 4.52 · Playwright 1.66 · PyTest 9.2 · pytest-html · requests · jsonschema · Ruff · SQL (SQLite) · Postman / Newman · GitHub Actions
