@@ -45,7 +45,7 @@ One of the reported bugs (BUG-001): every product shows the same picture.
 ## Project structure
 ```
 pages/            Page Objects: one class per page, all locators live here
-  base_page.py    explicit waits and shared actions (no time.sleep)
+  base_page.py    explicit waits and shared actions (no time.sleep in the UI tests)
 tests/ui/         Selenium tests (login, products, checkout, known bugs)
 tests/api/        API tests + fixtures (session, auth token, booking created and cleaned up per test)
 tests/db/         SQL checks, each run on a new in-memory database

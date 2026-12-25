@@ -11,7 +11,7 @@ from config import TIMEOUT
 class BasePage:
     def __init__(self, driver: WebDriver):
         self.driver = driver
-        self.wait = WebDriverWait(driver, TIMEOUT)  # explicit wait: no time.sleep anywhere
+        self.wait = WebDriverWait(driver, TIMEOUT)  # explicit wait: no time.sleep in the UI tests
 
     def find(self, locator):
         return self.wait.until(EC.visibility_of_element_located(locator))
