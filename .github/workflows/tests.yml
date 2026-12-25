@@ -4,7 +4,6 @@ name: tests
 # The jobs run side by side, so a red API job does not hide the UI result.
 on:
   push:
-    branches: [main]
   pull_request:
   schedule:
     - cron: "30 3 * * 1"
