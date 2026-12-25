@@ -9,7 +9,6 @@ break: logging in, choosing a product, paying, and creating or changing a bookin
 | Area | Type of test | How |
 |---|---|---|
 | Login, products, cart, checkout | Functional, end to end, negative | Selenium + PyTest, Chrome and Firefox |
-| Login, products (second language) | Functional, data-driven | Selenium + TestNG in Java |
 | Bookings: create, read, update, delete, filter | Functional, negative, schema | PyTest + requests, Postman |
 | Orders and customers | Data checks | SQL queries run by PyTest |
 

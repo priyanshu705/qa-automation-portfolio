@@ -9,15 +9,13 @@ UI, API and database test automation for public practice applications, written a
 - **API:** [Restful-Booker](https://restful-booker.herokuapp.com/apidoc/index.html) with **PyTest + requests**
   and a **Postman** collection (run with **Newman**).
 - **Database:** **SQL** data checks on a small shop database with planted mistakes.
-- **Java:** the login, sorting and cart tests again with **Selenium, TestNG and Maven**, in [java-testng](java-testng).
 - **CI:** **GitHub Actions** runs everything on each push, the UI tests in **Chrome and Firefox**, and stores the reports.
 
 | | Count |
 |---|---|
-| Automated UI tests (Python) | 18 (+3 known-bug checks), in 2 browsers |
+| Automated UI tests | 18 (+3 known-bug checks), in 2 browsers |
 | Automated API tests | 12 (+4 known-bug checks) |
 | SQL data checks | 6 |
-| Automated UI tests (Java) | 7 |
 | Postman requests / assertions | 8 / 13 |
 | Bugs found and reported | 5 (3 UI, 2 API) |
 
@@ -50,7 +48,6 @@ tests/ui/         Selenium tests (login, products, checkout, known bugs)
 tests/api/        API tests + fixtures (session, auth token, booking created and cleaned up per test)
 tests/db/         SQL checks, each run on a new in-memory database
 sql/              the sample shop database and the check queries
-java-testng/      the Java version: page objects, TestNG tests, testng.xml, pom.xml
 data/             test data for data-driven tests
 postman/          Postman collection (variables, chained requests, tests on every request)
 docs/             test plan, manual test cases, bug reports, test report
@@ -71,9 +68,8 @@ pytest -m ui --browser firefox    # UI tests in Firefox
 pytest -m ui --headed             # watch the browser
 ruff check .                      # lint
 npx newman run postman/restful-booker.postman_collection.json
-cd java-testng && mvn test        # the Java tests (needs JDK 17+ and Maven)
 ```
 Needs Python 3.11+ and Google Chrome. Selenium Manager downloads the matching driver by itself.
 
 ## Tools
-Python 3.11 · Selenium 4.52 · PyTest 9.2 · pytest-html · requests · jsonschema · Ruff · SQL (SQLite) · Java 17 · TestNG 7.13 · Maven · Postman / Newman · GitHub Actions
+Python 3.11 · Selenium 4.52 · PyTest 9.2 · pytest-html · requests · jsonschema · Ruff · SQL (SQLite) · Postman / Newman · GitHub Actions

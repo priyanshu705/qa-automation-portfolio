@@ -11,4 +11,3 @@ node_modules/
 secrets/
 .env.*
 !.env.example
-java-testng/target/

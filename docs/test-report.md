@@ -4,17 +4,16 @@
 
 | Suite | Where it ran | Tests | Passed | Failed | Known bugs confirmed |
 |---|---|---|---|---|---|
-| UI (Python) | Chrome | 21 | 18 | 0 | 3 |
-| UI (Python) | Firefox | 21 | 18 | 0 | 3 |
-| API (Python) | - | 16 | 12 | 0 | 4 |
+| UI | Chrome | 21 | 18 | 0 | 3 |
+| UI | Firefox | 21 | 18 | 0 | 3 |
+| API | - | 16 | 12 | 0 | 4 |
 | SQL data checks | - | 6 | 6 | 0 | 0 |
-| UI (Java, TestNG) | Chrome | 7 | 7 | 0 | 0 |
 
 "Known bugs confirmed" are tests for reported defects. They are expected to fail until the bug is fixed.
 BUG-004 is checked with three different missing fields, so four API checks cover two bugs.
 
 **Run:** [GitHub Actions run 13](https://github.com/priyanshu705/qa-automation-portfolio/actions/runs/51740027898) on
-Ubuntu, all five jobs green. The Python tests were also run on Windows 11 with Chrome, with the same result.
+Ubuntu, all jobs green. The tests were also run on Windows 11 with Chrome, with the same result.
 
 ## Open defects
 | Bug | Severity | What happens |

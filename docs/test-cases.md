@@ -48,7 +48,3 @@ The sample shop database has five mistakes planted in it. Each check is one quer
 | TC-DB-04 | Wrong total | Order total differs from the sum of its items | Order 104: 50 instead of 25.98 | test_check_finds_the_wrong_rows[total_differs_from_items...] |
 | TC-DB-05 | Wrong dates | Orders shipped before they were placed | Order 102 | test_check_finds_the_wrong_rows[shipped_before_ordered...] |
 | TC-DB-06 | No false alarms | Run all checks after the mistakes are repaired | No rows | test_checks_are_quiet_when_the_data_is_correct |
-
-## Java: `java-testng`
-TC-LOGIN-01 to 05, sorting by price and TC-CART-01 are also automated in Java with TestNG
-(`LoginTest`, `ProductsTest`), to show the same page-object design in a second language.
