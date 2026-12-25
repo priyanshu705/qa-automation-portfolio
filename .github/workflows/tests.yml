@@ -1,7 +1,7 @@
 name: tests
 
 # Runs the checks on each push and pull request, and once a week (the practice sites can change).
-# The three jobs run side by side, so a red API job does not hide the UI result.
+# The jobs run side by side, so a red API job does not hide the UI result.
 on:
   push:
     branches: [main]
@@ -18,7 +18,7 @@ concurrency:  # a new push to the same branch cancels the older run
   cancel-in-progress: true
 
 jobs:
-  lint:
+  lint-and-sql:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -29,6 +29,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: ruff check .
+      - name: Run the SQL data checks
+        run: pytest -m db
 
   api:
     runs-on: ubuntu-latest
@@ -55,6 +57,10 @@ jobs:
   ui:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false  # a bug in one browser must not stop the run in the other
+      matrix:
+        browser: [chrome, firefox]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,11 +68,33 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Run the UI tests (Chrome is preinstalled on GitHub's Ubuntu runners)
-        run: pytest -m ui
+      - name: Run the UI tests (both browsers are preinstalled on GitHub's Ubuntu runners)
+        run: pytest -m ui --browser ${{ matrix.browser }}
       - name: Upload the HTML report and failure screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ui-report
+          name: ui-report-${{ matrix.browser }}
           path: reports/
+
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: java-testng
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Run the TestNG suite
+        run: mvn -B -ntp test
+      - name: Upload the TestNG report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-report
+          path: java-testng/target/surefire-reports/

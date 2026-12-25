@@ -24,6 +24,8 @@ while the bug exists and turns red when it is fixed, so the report can be closed
 **Actual:** all 6 products show the same image (`sl-404-...jpg`, a dog picture).
 **Evidence:** the test collects the `src` of every product image: 6 images, 1 distinct source.
 
+![Products page as problem_user: every product shows the same dog picture](images/bug-001-same-image.png)
+
 ---
 
 ## BUG-002: Sorting "Name (Z to A)" does not change the order
@@ -60,6 +62,8 @@ The same check passes for `standard_user` (`test_sorting[za-names-True]`), so th
 **Expected:** First Name = `Asha`, Last Name = `Verma`.
 **Actual:** Last Name stays empty and First Name changes to `a` (each key typed into Last Name replaces the
 First Name value, so only the last letter remains).
+
+![Checkout form after typing Asha and Verma: First Name shows only the letter a, Last Name is empty](images/bug-003-last-name.png)
 
 ---
 

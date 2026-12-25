@@ -5,7 +5,7 @@ import requests
 from jsonschema import validate
 
 from config import API_BASE_URL
-from tests.api.conftest import NEW_BOOKING
+from tests.api.data import NEW_BOOKING
 
 pytestmark = pytest.mark.api
 

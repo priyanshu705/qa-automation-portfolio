@@ -8,7 +8,6 @@ from config import PASSWORD, USERS
 from pages.checkout_page import CheckoutPage
 from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
-from tests.ui.test_checkout import _to_checkout
 
 
 @pytest.fixture
@@ -36,8 +35,8 @@ def test_bug002_sort_z_to_a(problem_inventory):
 @pytest.mark.ui
 @pytest.mark.known_bug
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason="BUG-003: typing in Last Name changes First Name for problem_user")
-def test_bug003_last_name_field(driver):
-    checkout = _to_checkout(driver, user="problem")
+def test_bug003_last_name_field(to_checkout):
+    checkout = to_checkout(user="problem")
     checkout.type(CheckoutPage.FIRST_NAME, "Asha")
     checkout.type(CheckoutPage.LAST_NAME, "Verma")
     assert checkout.field_value(CheckoutPage.LAST_NAME) == "Verma"

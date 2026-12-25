@@ -1,4 +1,4 @@
-"""Shared PyTest fixtures: the browser (one fresh Chrome per test) and a screenshot when a UI test fails."""
+"""Shared PyTest fixtures: the browser (one fresh browser per test) and a screenshot when a UI test fails."""
 
 import os
 from pathlib import Path
@@ -14,12 +14,21 @@ from selenium import webdriver  # (must come after SE_CACHE_PATH is set)
 
 def pytest_addoption(parser):
     parser.addoption("--headed", action="store_true", help="show the browser window (default: headless)")
+    parser.addoption("--browser", choices=("chrome", "firefox"), default="chrome", help="browser for the UI tests")
 
 
-@pytest.fixture
-def driver(request):
+def _firefox(headed: bool):
+    options = webdriver.FirefoxOptions()
+    if not headed:
+        options.add_argument("-headless")
+    drv = webdriver.Firefox(options=options)
+    drv.set_window_size(1366, 900)
+    return drv
+
+
+def _chrome(headed: bool):
     options = webdriver.ChromeOptions()
-    if not request.config.getoption("--headed"):
+    if not headed:
         options.add_argument("--headless=new")
     options.add_argument("--window-size=1366,900")
     # Chrome's "change your password" warning pops up for the public demo password and blocks clicks.
@@ -27,7 +36,13 @@ def driver(request):
                                               "profile.password_manager_enabled": False,
                                               "profile.password_manager_leak_detection": False})
     options.add_argument("--disable-features=PasswordLeakDetection")
-    drv = webdriver.Chrome(options=options)
+    return webdriver.Chrome(options=options)
+
+
+@pytest.fixture
+def driver(request):
+    start = {"chrome": _chrome, "firefox": _firefox}[request.config.getoption("--browser")]
+    drv = start(request.config.getoption("--headed"))
     yield drv
     drv.quit()
 

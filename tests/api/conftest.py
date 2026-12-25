@@ -1,20 +1,32 @@
 """API fixtures: a session with JSON headers, an auth token, and a booking that is deleted after the test."""
 
+import time
+
 import pytest
 import requests
 
 from config import API_ADMIN, API_BASE_URL
+from tests.api.data import NEW_BOOKING
 
-NEW_BOOKING = {
-    "firstname": "Asha", "lastname": "Verma", "totalprice": 4500, "depositpaid": True,
-    "bookingdates": {"checkin": "2026-12-01", "checkout": "2026-12-05"}, "additionalneeds": "Breakfast",
-}
+
+def _wait_until_awake(session, seconds=60):
+    """The free practice server sleeps when nobody uses it. Wait for it once here; the tests themselves never retry,
+    so a real error is not hidden."""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        try:
+            if session.get(f"{API_BASE_URL}/ping", timeout=15).status_code < 500:
+                return
+        except requests.RequestException:
+            pass
+        time.sleep(3)
 
 
 @pytest.fixture(scope="session")
 def api():
     s = requests.Session()
     s.headers.update({"Content-Type": "application/json", "Accept": "application/json"})
+    _wait_until_awake(s)
     yield s
     s.close()
 
